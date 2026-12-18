@@ -337,6 +337,20 @@ POST /api/plugin-repo/uninstall # 卸载插件
 - [架构文档](docs/architecture.md)
 - [开发指南](docs/development-runbook.md)
 
+## 🔄 Work ↔ DSHPlugins 能力目录镜像
+
+- `/root/Work` 与 `/root/DSHPlugins` 下的 `.codebuddy/` 与 `.workflow/` 双向实时同步（默认 0.5 秒轮询），两边任意一侧新增 / 修改 / 删除文件都会同步到另一侧。
+- 常驻命令（在本仓库根执行）：
+
+```bash
+python3 scripts/sync-work-capabilities.py         # 常驻双向同步（默认 0.5s）
+python3 scripts/sync-work-capabilities.py --once  # 只执行一次校准
+```
+
+- 状态、日志与冲突备份写入 `.tmp/work-cb-sync/`（已被 `.gitignore` 忽略）；两侧同时改动同一文件时保留较新一侧，另一侧先备份到 `conflicts/`。
+- 本仓库原有的 `skills/game-dev-workflow/` 是独立 DSH 技能插件（受 `app-dev-workflow` 镜像对齐守卫约束），不参与该目录映射、不会被覆盖；能力套件镜像已统一命名为 `workflow`（v2.1.0：22 指令 / config.yaml / 20 份模板 / quick/next/change/delivery/autotest/archive/doctor；编号统一为 FLOW/TASK/QA/DECISION/AC/LESSON/STUDY/SOURCE/ESSENCE/CHANGE 等直观前缀）。
+- Work 侧自检：`node .codebuddy/skills/workflow/scripts/check-workflow.mjs --project .` 与 `bash .codebuddy/skills/workflow/scripts/wf.sh doctor .`；同步状态/日志在 `.tmp/work-cb-sync/`。
+
 ## 📄 License
 
 MIT

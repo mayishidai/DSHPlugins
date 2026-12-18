@@ -1,0 +1,15 @@
+# workflow 项目配置
+- workflow_version: 2.1.0
+- engine: 无游戏引擎（Node.js >=20 纯 ESM 个人工作台 Workbench：server.mjs + lib/*.mjs + public/* + plugins*，零第三方依赖，AI 能力复用 DSH headless）
+- code_dirs: server.mjs, lib, public, plugins, plugins-ui, scripts
+- art_dirs: public（styles.css/index.html/前端脚本）, plugins-ui
+- branch_strategy: 当前仓库按项目既有流程；如新建特性分支建议 feat/FLOW-001-<slug> -> 主干
+- gates_manual: G1, G5
+- art_spec: 沿用 public/styles.css 既有视觉约定与 docs/ 规范；新增视觉基线写入对应 FLOW 的 03-art-design.md
+- lesson_float_to_skill: 需人工确认
+- test_command: npm run check:offline
+- autotest_command: npm run check:offline
+- commit_policy: auto
+- temp_dir: .tmp
+- digest_path: WorkbenchFlow.md
+- notes: 遵守根目录 AGENTS.md（只在当前项目内操作，临时文件放 .tmp/，`.tmp/session-<日期>/` 存放会话一次性产物，用完清理）；.env 含密钥，不提交、不打印、不写日志；data/ 为版本化业务数据，写入走 lib/store.mjs 原子写，备份放 .tmp/backups/；工作台 autoCommit 开启，workflow 提交策略为 auto（不要求 [FLOW-001-<slug>][TASK-###] 前缀；任务卡记录变更文件与自动提交 sha（可得时））；.gitignore 不忽略 .codebuddy/ 与 .workflow/；本项目未安装本地代码图谱索引工具，检索使用 Grep/Glob/Read；镜像同步脚本位于 DSHPlugins/scripts/sync-work-capabilities.py，状态/日志/冲突备份在 DSHPlugins/.tmp/work-cb-sync/。

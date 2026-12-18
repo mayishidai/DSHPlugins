@@ -1,0 +1,36 @@
+---
+description: 所有任务优先路由到 workflow 能力；无法路由时必须给出选项由 Owner 抉择，抉择结果必须反哺优化 workflow
+alwaysApply: true
+enabled: true
+---
+
+# Workflow 优先路由（workflow-first）
+
+任何对话/任务，无论人或 agent 发起，一律遵守三步路由纪律：
+
+1. **先判可走性，能走必须走**：接到任何需求（新需求/灵感落地、竞品或外部项目拆解借鉴、
+   设计文档、任务拆单、UI/动效/特效设计、功能实现、接入联调、性能与手感调优、测试 QA、
+   BUG 处理跟踪、项目复盘、经验教训查询沉淀、多 agent 并行开发应用或游戏功能），先对照
+   workflow skill（`.codebuddy/skills/workflow/SKILL.md`）的适用范围与
+   §6 操作路由表判断能否走该能力。能走 → 必须走对应指令（intake / design / breakdown /
+   implement / art / qa / bug / retro / study），禁止绕过流程直接动手。
+
+2. **不能走必须给选项，Owner 抉择后才动**：判定不能走（场景不在 skill 覆盖范围、纯问答
+   无产物、紧急破坏性操作等）时，不得默认直接做——必须向用户给出明确选项至少包含：
+   - **A. 扩展 workflow** 使其覆盖本场景（修 SKILL.md 路由表 / 新增 runbook）；
+   - **B. 本次例外直做**（不经 workflow），事后按第 3 条补反哺与痕迹；
+   - **C. 其他**用户指定路径。
+   简述各项代价与影响，等用户选择后再继续；禁止静默替用户决定。
+
+3. **抉择后必反哺（规则的强制部分，非可选项）**：用户抉择后，本轮对话内把
+   「为什么不能走 + 用户选了什么 + 下次同类任务怎么办」反哺给 workflow：
+   - 属**能力缺口** → 走 skill 修订：更新 SKILL.md 适用范围/操作路由表（或新增 runbook），
+     使下次同类任务可路由；修订记入 skill CHANGELOG。
+   - 属**例外直做** → 经 `lesson` / `retro` 落库，复盘时评估是否值得固化成新能力或新禁令；
+     若涉及代码/资源产物，补齐 workflow 痕迹（FLOW 或 timeline 条目）。
+   - 反哺不留到"以后再说"；无法当轮完成的，先落 timeline 待办并明确指针。
+
+## 与项目规则的关系
+- 项目根 `AGENTS.md` 或项目 `.workflow/CONFIG.md` 有更具体规定（目录隔离、环境、临时文件、提交策略等）时，**以项目规则为准**。
+- 小范围局部改动优先评估 `/workflow:quick`（须满足准入）；不满足或范围扩大时走标准 FLOW。
+- 不确定当前进度/下一步时先 `/workflow:status` 或 `/workflow:next`；流程自身异常先 `/workflow:doctor`。

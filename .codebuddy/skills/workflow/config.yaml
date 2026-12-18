@@ -1,0 +1,49 @@
+# workflow 默认配置（项目可在 .workflow/CONFIG.md 中覆盖）
+# 本文件由 skill 自身维护；无需项目逐项复制，项目级只写差异项即可。
+version: 2.1.0
+
+# 轻量快车道（/workflow:quick）准入阈值
+quick:
+  enabled: true
+  max_files: 2
+  max_lines_changed: 40
+  escalate_on_contract_change: true
+
+# 迭代与复杂度控制（适用于可拆单的多轮任务）
+iteration:
+  complexity_levels:
+    - MINIMAL
+    - STANDARD
+    - COMPREHENSIVE
+  max_rounds:
+    MINIMAL: 1
+    STANDARD: 3
+    COMPREHENSIVE: 5
+  plan_approval_manual: false
+  duplicate_error_rounds: 2
+
+# 拆单粒度建议
+decomposition:
+  max_files_per_task: 5
+  max_steps_per_task: 8
+
+# 功能开关
+features:
+  autotest: true
+  delivery_ledger: true
+  study_required_for_new_refs: true
+  digest_guard: false
+  pr_required: false
+
+# 人工门禁（默认 G1/G5 需人工确认）
+gates:
+  manual:
+    - G1
+    - G5
+  auto_confirm_in_ci: false
+
+# 提交策略默认值：card-prefixed = 要求 [FLOW-001-<slug>][TASK-###] 前缀；auto = 跟随项目自动提交
+commit_policy: card-prefixed
+
+# 临时产物落点（相对项目根；会话一次性产物再进入 session-<日期>/）
+temp_dir: .tmp

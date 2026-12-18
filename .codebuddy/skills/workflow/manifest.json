@@ -1,0 +1,13 @@
+{
+  "name": "workflow",
+  "version": "2.1.0",
+  "description": "通用全流程团队协作系统（应用 / 游戏通用：预检评估 → 需求受理 → 设计 ∥ 美术 → 拆单 → 实现 → 接入调优 → 交付台账 → QA/自动验收 → BUG 全生命周期 → 复盘/归档；支持 quick 快速通道、next 下一步引导、change 中途变更、外部参考 study、项目总账 digest、doctor 自检）。强制全程留痕（项目根隐藏目录 .workflow/，通过 FLOW/TASK/BUG/CHANGE/ESSENCE/LESSON 等 ID 全链路关联），并把开发与 QA 经验回流到本 skill 供全团队复用。",
+  "author": "DSHPlugin",
+  "type": "skill",
+  "license": "未注明",
+  "whenToUse": "涉及应用或游戏项目的新需求/灵感落地、快速小改动、需求评估/变更、竞品或外部项目拆解分析借鉴、设计文档撰写、任务拆单、UI/动效/特效设计、功能实现、接入联调与调优、交付台账与文档、测试 QA/自动验收、BUG 处理与移交、项目复盘/归档、项目全景总账、经验教训查询沉淀、流程自检，或需要多 agent 并行开发一个功能时。",
+  "invocation": {
+    "modelInvocable": true,
+    "userInvocable": true
+  }
+}

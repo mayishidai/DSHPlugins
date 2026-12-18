@@ -1,0 +1,12 @@
+{
+  "flow": "FLOW-001-<slug>",
+  "updated": "yyyy-mm-dd",
+  "apis": [],
+  "data_changes": [],
+  "config_changes": [],
+  "mocks": [],
+  "placeholders": [],
+  "temp_test_data": [],
+  "skipped_issues": [],
+  "notes": []
+}
