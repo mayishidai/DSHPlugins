@@ -424,7 +424,12 @@ export function listPlugins(repoDir, skillsDir) {
     const plugins = [];
     const repoNames = new Set();
     if (existsSync(repoDir)) {
-        for (const dirName of readdirSync(repoDir)) {
+        // 只遍历目录：repoDir 下可能同时有 README.md 等文件，直接按名字 readdir
+        // 会 ENOTDIR 抛错，整个列表变空。
+        for (const entry of readdirSync(repoDir, { withFileTypes: true })) {
+            if (!entry.isDirectory())
+                continue;
+            const dirName = entry.name;
             const pluginDir = join(repoDir, dirName);
             if (!existsSync(pluginDir) || readdirSync(pluginDir).length === 0)
                 continue;
@@ -798,8 +803,12 @@ export async function apply(ctx) {
     const showSidebarEntry = resolveShowSidebarEntry(ctx);
     const sidebarTitle = resolveSidebarTitle(ctx);
     // 注册 HTTP API
-    const webServer = ctx.get?.('webServer');
-    if (webServer) {
+    // 0.2.0-rc.2 起 webServer 可能晚于本插件 apply 就绪（本机实测即如此）：
+    // 同步取不到就等它出现，只注册一次，否则接口永不注册。
+    let apiRegistered = false;
+    const registerApi = (webServer) => {
+        if (apiRegistered || !webServer || typeof webServer.register !== 'function') return;
+        apiRegistered = true;
         webServer.register({
             kind: 'prefix',
             path: API_PREFIX,
@@ -822,9 +831,13 @@ export async function apply(ctx) {
                 console.warn(`[plugin-repo-manager] ⚠   候选 ${c.source}: ${c.dir} (存在=${c.exists}, 技能数=${c.skillCount})`);
             }
         }
+    };
+    const webServer = ctx.get?.('webServer');
+    if (webServer) {
+        registerApi(webServer);
     }
     else {
-        console.warn(`[plugin-repo-manager] webServer not available, HTTP API not registered`);
+        ctx.inject?.(['webServer'], (webCtx) => registerApi(webCtx?.webServer ?? webCtx?.get?.('webServer')));
     }
     // 存储配置供客户端使用
     ctx.provide?.('pluginRepoConfig', {

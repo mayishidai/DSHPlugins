@@ -468,7 +468,11 @@ export function listPlugins(repoDir: string, skillsDir: string): RepoPluginEntry
   const repoNames = new Set<string>()
 
   if (existsSync(repoDir)) {
-    for (const dirName of readdirSync(repoDir)) {
+    // 只遍历目录：仓库里 skills/ 下还有 README.md 这类文件，直接 readdir 会
+    // ENOTDIR 抛错 → 面板整个列表变空，且只在「仓库带说明文件」时复现。
+    for (const entry of readdirSync(repoDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+      const dirName = entry.name
       const pluginDir = join(repoDir, dirName)
       if (!existsSync(pluginDir) || readdirSync(pluginDir).length === 0) continue
 
@@ -864,8 +868,13 @@ export async function apply(ctx: any): Promise<void> {
   const sidebarTitle = resolveSidebarTitle(ctx)
 
   // 注册 HTTP API
-  const webServer = ctx.get?.('webServer')
-  if (webServer) {
+  // 0.2.0-rc.2 起 webServer 可能晚于本插件 apply 就绪（本机实测即如此，启动日志会打
+  // 「webServer not available」）：同步取不到就等它出现，只注册一次。
+  // 否则 /api/plugin-repo/* 永不注册，面板表现为一直 404 / 空列表。
+  let apiRegistered = false
+  const registerApi = (webServer: any) => {
+    if (apiRegistered || !webServer || typeof webServer.register !== 'function') return
+    apiRegistered = true
     webServer.register({
       kind: 'prefix',
       path: API_PREFIX,
@@ -891,8 +900,14 @@ export async function apply(ctx: any): Promise<void> {
         console.warn(`[plugin-repo-manager] ⚠   候选 ${c.source}: ${c.dir} (存在=${c.exists}, 技能数=${c.skillCount})`)
       }
     }
+  }
+
+  const webServer = ctx.get?.('webServer')
+  if (webServer) {
+    registerApi(webServer)
   } else {
-    console.warn(`[plugin-repo-manager] webServer not available, HTTP API not registered`)
+    ctx.inject?.(['webServer'], (webCtx: any) =>
+      registerApi(webCtx?.webServer ?? webCtx?.get?.('webServer')))
   }
 
   // 存储配置供客户端使用

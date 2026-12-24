@@ -400,6 +400,15 @@ window.__ModuleLoader__.load({
       });
     }
 
-    module.exports = { apply: apply, PluginRepoPanel: PluginRepoPanel };
+    // ⚠️ 必须逐个挂到 module.exports 上，别整体赋值：整体赋值会把 inject 弄丢。
+    // dsh 0.2.1-rc.5 起客户端加载器要求插件描述符带 inject，缺了会整页报
+    //   invalid plugin, expect function or object with an "apply" method, received undefined
+    module.exports.apply = apply;
+    module.exports.inject = ['slots', 'locale'];
+    module.exports.PluginRepoPanel = PluginRepoPanel;
+    // ⚠️ 必须返回：dsh 0.2.1-rc.5 起用工厂的返回值注册插件。
+    // 缺这一句 → 返回 undefined → 整页报
+    //   invalid plugin, expect function or object with an "apply" method, received undefined
+    return module.exports;
   }
 });
