@@ -1,0 +1,125 @@
+{
+  "flow": "FLOW-001-fastapi-plugins",
+  "updated": "2026-12-21",
+  "apis": [
+    {
+      "plugin": "port-manager",
+      "routes": 10,
+      "prefix": "/api/port-manager/*",
+      "notes": "FRP 规则 CRUD/冲突/健康检查/元数据"
+    },
+    {
+      "plugin": "port-panel",
+      "routes": 1,
+      "prefix": "/api/port-panel/ports",
+      "notes": "/proc 端口占用（降级 NO_PROC 等）"
+    },
+    {
+      "plugin": "music-playlist",
+      "routes": 3,
+      "prefix": "/api/music-playlist/*",
+      "notes": "playlists/download/status"
+    },
+    {
+      "plugin": "net-tunnel",
+      "routes": 4,
+      "prefix": "/api/net-tunnel/*",
+      "notes": "status/run/steps/:step/watch/reset；凭据见 .env 键名"
+    },
+    {
+      "plugin": "password-manager",
+      "routes": 17,
+      "prefix": "/api/password-manager/*",
+      "notes": "auth/groups/items/session/health；Bearer=unlock session token"
+    },
+    {
+      "plugin": "password-mcp",
+      "routes": 4,
+      "prefix": "/api/password-mcp/*",
+      "notes": "health/list_groups/list_items/get_token；Bearer=PASSWORD_MANAGER_MCP_TOKEN"
+    },
+    {
+      "plugin": "stock-analysis",
+      "routes": 5,
+      "prefix": "/api/stock-analysis/*",
+      "notes": "technical/score/analyze/ai/status；AI 走 lib/ai.mjs(DSH)"
+    },
+    {
+      "plugin": "gp-ledger",
+      "routes": 7,
+      "prefix": "/api/gp/*",
+      "notes": "account/order/trades/performance/reset/status/quote（DECISION-006）"
+    },
+    {
+      "plugin": "gp-strategy",
+      "routes": 11,
+      "prefix": "/api/gp/strategies*",
+      "notes": "CRUD/node-types/sample/executions/status/execute/toggle"
+    }
+  ],
+  "data_changes": [
+    {
+      "path": "data/port-manager/port_datas.json",
+      "change": "从旧 fastapi 拷贝真实数据（gitignored；不含于交付仓库）",
+      "note": "78 条规则；other_sections 含明文 token 未回显/未落日志"
+    },
+    {
+      "path": "data/password-manager/vault.db|-wal|-shm",
+      "change": "从旧 fastapi 拷贝三件套（gitignored）",
+      "note": "加密格式逐字节兼容；真实主密码在 .env"
+    },
+    {
+      "path": "config.json",
+      "change": "新增 plugins['net-tunnel'] 非密钥运行参数（luckiesJson/onePanelJson/dockerContainers）",
+      "note": "实际值不在本台账记录；其它配置未改"
+    },
+    {
+      "path": ".env",
+      "change": "新增键：PASSWORD_MANAGER_MASTER_PASSWORD、PASSWORD_MANAGER_MCP_TOKEN、NET_TUNNEL_LUCKY_ALILUCKY_TOKEN、NET_TUNNEL_ONEPANEL_API_KEY（值不在本台账记录）",
+      "note": "键名遵循设计规范；Lucky 键实为 <ID>_TOKEN 形式"
+    },
+    {
+      "path": ".gitignore",
+      "change": "追加 data/password-manager/vault.db*、data/port-manager/port_datas.json、data/net-tunnel/"
+    },
+    {
+      "path": "data/port-manager/port_datas.example.json",
+      "change": "新增空结构模板"
+    }
+  ],
+  "config_changes": [
+    {
+      "key": "plugins['net-tunnel']",
+      "type": "object",
+      "change": "新增 luckiesJson/onePanelJson/dockerContainers 转录值",
+      "note": "值由主控迁移时写入，不进入痕迹/台账；核对见 TASK-010 卡"
+    }
+  ],
+  "mocks": [
+    {
+      "location": "scripts/check.mjs（FLOW-001 沙箱断言内）",
+      "use": "测试桩（market-quote/notify/scheduler/fetch 等）",
+      "note": "仅测试期使用；生产插件不包含 mock"
+    }
+  ],
+  "placeholders": [],
+  "temp_test_data": [],
+  "skipped_issues": [
+    "AC-10 TCP 超时分支本机因透明代理/TUN 无法触发实测，逻辑已实现（socket.setTimeout→timeout），请目标机/QA 复验",
+    "AC-12 真实 Linux /proc inode→pid / comm/status 分支本机 Windows 无法构造 fd 链接，fixture 覆盖解析；需 Linux QA 复验",
+    "AC-18 符号链接越界分支本机 SMB 无法建 symlink/junction，代码走查+路径安全检查已实现，需 Linux QA 复验",
+    "AC-31 真实库兼容明文与旧服务比对需手工 QA/主控在 G5 前执行（TASK-016 已验证副本解锁/1 组 1 条）",
+    "AC-37 联网行情与 AI 成功路径需联网授权环境 QA 验证（离线只测无效/AI_DISABLED/纯函数/桩）",
+    "AC-47/48 浏览器实机走查与 getBoundingClientRect/scrollWidth 断言留 QA（Fake DOM 行为与 CSS 静态检查已过）",
+    "AC-52 迁移手册空环境走查留 QA/主控",
+    "port-manager 未知子路径 404 缺 error.code（其余 8 组为 NOT_FOUND）；AC-55 对该用例仅断言 ok:false/中文 message",
+    "AC-40 文案三处算术笔误（avgCost 105.5→105.05；卖 50 股 qty 200-50 应为 150；默认 lotSize=100 下卖 50 股应 VALIDATION），实现按设计 §3.9 公式",
+    "readJson 既有 helper 对畸形 JSON 响应无 error.code（框架既有行为，豁免）",
+    "本机 UNC 工作目录下 `npm run check:offline` 不可用（cmd.exe UNC 回退）+ 25 项既有环境失败；目标机本地盘/Linux 需复跑确认退出码 0"
+  ],
+  "notes": [
+    "设计/实现口径裁定见 DECISION-006（共享基线、UI 33 缺口、gp quote 路由、跨卡字段契约）",
+    "自动断言：scripts/check.mjs [FLOW-001 P0~P4] 94 条全 PASS；本机全量 216/241（25 项为改动前既有环境失败）",
+    "G1 人工门禁已过（2026-12-19）；G5 人工验收待确认"
+  ]
+}

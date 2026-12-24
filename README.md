@@ -11,7 +11,7 @@
 | [`skills/`](skills/) | **技能型**能力（有 `SKILL.md`，DSH 扫描发现） | [game-dev-workflow](skills/game-dev-workflow/)、[app-dev-workflow](skills/app-dev-workflow/)、[lucky-api](skills/lucky-api/)、[hello-plugin](skills/hello-plugin/)、[cloudflare-tunnel](skills/cloudflare-tunnel/)、[jdgold](skills/jdgold/) |
 | [`agents/`](agents/) | **智能体 / 专家包**（角色定义，非能力） | _暂无_ |
 | [`mcps/`](mcps/) | **MCP 服务配置**（配置片段 + 启动脚本，不含凭据） | [hindsight](mcps/hindsight/) |
-| [`panels/`](panels/) | **运行时面板插件**（DSH extensions 双半包，带 UI） | [dsh-plugin-repo-manager](panels/dsh-plugin-repo-manager/) |
+| [`panels/`](panels/) | **运行时面板插件**（DSH extensions 双半包，带 UI） | [dsh-plugin-repo-manager](panels/dsh-plugin-repo-manager/)、[dsh-ai-capability-nav](panels/dsh-ai-capability-nav/) |
 
 ### 亮点
 
@@ -30,10 +30,15 @@
   - Skill 列表展示 / 安装卸载（带确认）/ 批量操作 / 轮询刷新（默认 3 秒）
   - **清理 DSH 孤立技能**：列出「DSH 里装着、仓库中已不存在」的技能（标为「仓库中已不存在」）
     并可直接卸载 —— 只删 DSH 侧，仓库永远只读
+- **dsh-ai-capability-nav**（面板） - 左侧栏「AI 能力」入口行 + 能力仓库导航面板
+  - 只读扫描本仓库的 `skills/` `agents/` `mcps/` `panels/`，按类型分组 + 搜索 + 已安装状态
+  - 每个能力可「新建 DSH 会话」：只传能力目录，模型 / 凭据 / 工具 / 技能 / 会话全部复用 DSH 本体
+    —— 能力包不再各自接入一遍 AI
+  - 无编译链（纯 ESM + `React.createElement`），`node scripts/build.mjs` 只做同步与语法校验
 - **lucky-api**（技能） - 调用自建 Lucky 实例的 HTTP API
   - 零依赖（Python stdlib），`check / get / post / put` 统一入口
   - 鉴权走 `Lucky-Admin-Token`，成败判 `ret` 而非 HTTP 状态码
-  - 附 370 个接口清单，可一键重抓前端刷新
+  - 附 449 个接口清单（Lucky 3.8.2），可一键重抓前端刷新
 - **cloudflare-tunnel**（技能） - 把本地服务暴露到公网，来自 [xiaoyuboi/cloudflare-tunnel-skill](https://github.com/xiaoyuboi/cloudflare-tunnel-skill)，MIT
   - Quick 模式给出临时 `https://*.trycloudflare.com` 预览链接；Named 模式给出固定域名
   - 含可执行 helper：`quick / verify / stop / status / named-config`，另有端到端测试脚本
