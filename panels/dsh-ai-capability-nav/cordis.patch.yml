@@ -1,0 +1,18 @@
+# The dsh-ai-capability-nav bundle patch: mounts the plugin's host half as one
+# Cordis loader row. The same entry is also the browser roster row (the plugin
+# declares dsh.client), so the client half is discovered from it by the
+# client-modules node half.
+#
+# root 留空：插件按 config > DSH_CAPABILITY_ROOT > ~/DSHPlugins > $DSH_HOME 同级 逐级探测，
+# 避免写死宿主路径（本仓库的历史事故：写死 ~ 或 NAS 绝对路径后换机器即失效）。
+
+- insert:
+    - id: ai-capability-nav
+      name: 'dsh-ai-capability-nav'
+      config:
+        # 主界面左侧竖条上的图标按钮；点它打开「AI 能力」导航面板。
+        showSidebarButton: true
+        # 按钮的 hover 提示与无障碍标签；留空则用插件内默认文案。
+        sidebarTitle: 'AI 能力'
+        # 判断「面板型能力是否已安装」时使用的 profile 名。
+        profile: web

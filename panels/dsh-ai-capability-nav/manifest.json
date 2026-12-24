@@ -1,0 +1,21 @@
+{
+  "name": "dsh-ai-capability-nav",
+  "version": "0.1.0",
+  "description": "DSH web 面板插件：主界面左侧竖条按钮 + 「AI 能力」导航面板，只读浏览自建能力仓库（技能/智能体/MCP/面板），并可一键在能力目录新建 DSH 会话。模型、凭据、工具、技能与会话全部复用 DSH 本体，能力包不再各自接入 AI。",
+  "author": "abczhou",
+  "type": "runtime",
+  "whenToUse": "当需要在 DSH 主界面快速浏览、检索自建的 AI 能力仓库，并直接到某个能力目录里开 DSH 会话时。",
+  "invocation": {
+    "modelInvocable": false,
+    "userInvocable": true
+  },
+  "keywords": ["dsh", "panel", "ai-capability", "sidebar", "capability-repo", "cordis"],
+  "entry": {
+    "server": "dist/index.js",
+    "client": "client/client.js",
+    "patch": "cordis.patch.yml"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}

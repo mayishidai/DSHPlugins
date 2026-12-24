@@ -34,6 +34,17 @@ panels/<name>/
 | 面板 | 说明 |
 |---|---|
 | [dsh-plugin-repo-manager](dsh-plugin-repo-manager/) | 侧边栏入口行（`sidebar.panellist`，New Session 下方）打开主界面工作区面板：列技能、装/卸、版本检测与一键更新 |
+| [dsh-ai-capability-nav](dsh-ai-capability-nav/) | 左侧栏「AI 能力」入口行：只读浏览本仓库四类能力，并可一键在能力目录新建 DSH 会话 |
+
+## 无编译链面板（本仓库允许的第二种形态）
+
+`dsh-ai-capability-nav` 不使用 `tsc`：`src/` 里是纯 ESM + `React.createElement`，
+`node scripts/build.mjs` 只做「同步到 dist/ 与 client/ + 语法/导出校验」。
+
+理由：本仓库的前提是**产物已入库、目标机没有 Node 工具链**。能不用编译器就不用 ——
+少一层依赖，就少一类「换机器构建失败」。新增此类面板时遵守同样的硬约束：
+`dist/index.js` 与 `client/client.js` 必须入库、`main` 指向 `dist/index.js`、
+入口同时提供具名与默认导出。
 
 ## 注意
 
