@@ -1,0 +1,13 @@
+{
+  "name": "invest-advisor",
+  "version": "1.0.0",
+  "description": "投资分析框架：基于行情快照与持仓明细，输出结构化的结论/依据/风险/建议动作/免责声明，适用于股票、ETF、可转债、黄金、基金、加密货币的单标的诊断与组合体检。",
+  "author": "abczhou",
+  "type": "skill",
+  "license": "MIT",
+  "whenToUse": "当用户要求投资建议、标的诊断或组合风险检查，且调用方已提供行情快照或持仓数据时使用。",
+  "invocation": {
+    "modelInvocable": true,
+    "userInvocable": true
+  }
+}
