@@ -96,6 +96,7 @@ description: workflow 总入口：/workflow <init|intake|assess|design|breakdown
 - 先有卡后有码（或满足 `/workflow:quick` 严格准入）；痕迹只追加不改写；门禁不跳步。
 - 提交遵循 `.workflow/CONFIG.md` 的 `commit_policy`（`card-prefixed` 用 `[FLOW-001-<slug>][TASK-###]`；`auto` 跟随项目自动提交并在任务卡记录）。
 - G1（设计评审）与 G5（发布验收）**默认需人工确认**，不得代替用户打勾。
+- **没有需要确认的就直接执行下去（铁律 4）**：未触发人工门禁/需求歧义/变更或根因等显式确认门/越界与高风险操作/授权缺失时，直接推进下一步与后续可执行阶段，不停下来问“是否继续”；确需确认时一次性集中问全。
 - 意图分析与用户选择都无法确定指令时，列出上方指令表让其选择，不要自行猜一个执行。
 - 小范围局部改动优先评估 `/workflow:quick`；需求不清晰先 `/workflow:assess`；中途范围变化走 `/workflow:change`；不确定下一步走 `/workflow:next`。
 
