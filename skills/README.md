@@ -41,7 +41,7 @@ skills/<name>/
 | [game-dev-workflow](game-dev-workflow/) | 游戏开发全流程团队协作系统：策划设计 → 程序拆单实现 ∥ 美术 UI/动效/特效设计 → 表现接入调优 → QA → BUG 修复 → 复盘沉淀。强制全程留痕（项目根 `.gameflow/`），`gf.sh` 入口 |
 | [app-dev-workflow](app-dev-workflow/) | 应用开发全流程团队协作系统，上面那个的**领域孪生版**（阶段/门禁/ID 体系/指令集/模板数/CONFIG 字段结构一致，只换领域语汇；痕迹目录 `.appflow/`，`af.sh` 入口） |
 | [jdgold](jdgold/) | 京东黄金 ToC 智能助手：行情（京东 24h / 上金所 / 伦敦金 / 7 家银行积存金）、本人持仓与收益、交易记录与条件单、黄金综合分析、K 线、资讯、大 V 排行、**模拟交易**（含全自动托管盯盘）。含强制静默版本检查与自升级机制（只读比对，不自动升级）。**登录态功能需走京东授权流程**。来自京东金融官方分发包，无附许可证，溯源见 [`docs/upstream/jdgold/`](../docs/upstream/jdgold/) |
-| [lucky-api](lucky-api/) | 调用自建 Lucky 实例的 HTTP API（零依赖客户端 + 370 接口清单 + 前端重抓脚本）。跳板地址会 302 到直连端口，**端口随升级变化，勿硬编码** |
+| [lucky-api](lucky-api/) | 调用自建 Lucky 实例的 HTTP API（零依赖客户端 + 449 接口清单 + 前端重抓脚本）。跳板地址会 302 到直连端口，**端口随升级变化，勿硬编码** |
 | [hello-plugin](hello-plugin/) | 示例技能：演示本仓库技能插件的标准结构 |
 | [cloudflare-tunnel](cloudflare-tunnel/) | 把本地 HTTP/HTTPS 服务暴露到公网：Quick 模式给临时 `*.trycloudflare.com` 预览链接，Named 模式给固定域名。含可执行 helper（`quick`/`verify`/`stop`/`status`/`named-config`）。**前置：需单独安装 `cloudflared`**。来自 [xiaoyuboi/cloudflare-tunnel-skill](https://github.com/xiaoyuboi/cloudflare-tunnel-skill)，MIT |
 

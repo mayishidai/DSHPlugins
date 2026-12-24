@@ -88,9 +88,9 @@ Lucky 的**鉴权发生在路由之前**，所以两种返回长得不一样：
 | 情况 | 返回 |
 |---|---|
 | 路径存在、需 token | `HTTP 200` + `{"msg":"login invalid","ret":-1}` |
-| 路径不存在 | `HTTP 404` + **纯文本** `Are you ok? Request URL [GET][/api/xxx] not found` |
+| 路径不存在 | `HTTP 404` + **纯文本**：3.0.x 是 `Are you ok? Request URL [GET][/api/xxx] not found`，**3.8.2 起只剩 `Are you ok？`** |
 
-看到那句「Are you ok?」就是**路径写错**，不是权限问题。
+看到那句「Are you ok」就是**路径写错**，不是权限问题（`scrape_endpoints.py` 两种格式都识别）。
 
 ## CRITICAL：按「方法 + 路径」路由，GET 404 不代表接口不存在
 
@@ -146,20 +146,30 @@ S="$SKILL_DIR/scripts/lucky_api.py"
 4. 跑 `get /api/modules/list` → 看这个实例实际启用了哪些模块
 5. 再对着 `references/endpoints.md` 挑需要的接口
 
-## 已知接口（本实例 3.0.2）
+## 已知接口（本实例 3.8.2）
 
-完整清单见 `references/endpoints.md`：**370 个** `/api/` 接口，覆盖 **39 个模块**
-（docker 80 / webservice 33 / rclone 25 / ipfliter 18 / ddns 15 / status 10 /
-security-groups 9 / smb 6 / local-path-browser 5 …），
+截至 2026-12-22，实例为 **3.8.2**（构建于 `2026-11-15 23:10:21`）。
+
+完整清单见 `references/endpoints.md`：**449 个** `/api/` 接口，覆盖 **46 个模块**
+（docker 94 / webservice 41 / rclone 25 / ddns 20 / ipdb 19 / ipfliter 18 / wol 18 /
+cron 16 / ssl 14 / webterminal 14 / nativepasskey 12 / security-groups 12 / status 10 /
+update 10 …），
 另有 4 个非 `/api/` 前缀的公开接口（`/version`、`/LoginPageConfig`、
 `/frontendcontroll`、`/officialwebsiteaddresslist`）。
+
+> 2026-12-22 从 3.0.2 升级到 3.8.2 后重抓：接口 370 → 449、模块 39 → 46。
+> 新增了 `firewall`、`backgrounds`、`luckyid`、`loginappearance`、`ntp`、update 在线升级目录、
+> docker 节点/镜像升级/监控、nativepasskey 管理、webservice 统计与错误页、wol SSH/分组等；
+> `/api/wol/device/shutdown` 由 GET 改为 POST，`/api/webservice/` 增加 PATCH，
+> 部分 `*_lastlogs`、`/api/iconlib/search|icons`、`/api/update/cancel` 等不再被前端引用。
+> 前端清单不再包含 `/api/status`，但后端接口仍可用（`lucky_api.py check` 继续用它）。
 
 清单里每条都带**方法标记**与**实测标记**，含义见清单开头的「标记含义」表：
 🔒 需 token · ✅ 免鉴权成功 · 🟡 免鉴权直达业务层 · ⚙️ 非 GET（静态解析，未写探测）
 · 🆔 按 ID 操作 · ❌ 待复核。
 
 ⚠️ **补接口时别只抓主包**：绝大多数模块接口在**懒加载分片**里。
-本实例主包 + **92 个懒加载分片**（3.0.2 版本）才覆盖全量；
+本实例主包 + **150 个懒加载分片**（3.8.2 版本）才覆盖全量；
 只抓主包会漏掉大部分接口。另外前端有**反引号模板字符串**
 （`` url:`/api/docker/containers/${e}` ``）与**调用点传参**
 （`Lt("/api/configure", {}, {...})`）两种写法，只匹配 `url:"..."` 会漏。
@@ -183,8 +193,8 @@ HTTP 方法，然后**只用 GET 探测**存在性（只读、不产生副作用
 - ⚠️ `~/.lucky_api.json` **文件存在但 `token` 是空字符串**时，同样报
   `[error] token not configured` 并退出码 2——别以为「文件在就没问题」，
   排障时先确认 token 字段非空（用脚本读 key 长度，不要把值打出来）
-- ⚠️ 路径写错时 Lucky 返回**纯文本**而非 JSON，
-  脚本会识别为「响应不是 JSON」。看到 `Are you ok?` 就是路径错了
+- ⚠️ 路径写错时 Lucky 返回**纯文本**而非 JSON（3.0.x 带 `... not found`，3.8.2 起只有 `Are you ok？`），
+  脚本会识别为「响应不是 JSON」。看到 `Are you ok` 就是路径错了
 - ⚠️ 写入类接口（baseconfigure / reboot_program / compose up·down / prune / kill 等）
   会直接影响线上服务，调用前先跟用户确认，不要自作主张
 - ⚠️ 这个地址走 STUN 穿透，可能偶尔不通；脚本失败会自动重试一次

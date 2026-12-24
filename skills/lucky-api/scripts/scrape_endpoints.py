@@ -25,7 +25,9 @@ Re-scrape the Lucky frontend and regenerate references/endpoints.md.
 
 【3】鉴权发生在路由之前，所以 GET 探测可以「免 token 验存在」
     路径存在 + 需 token -> HTTP 200 + {"msg":"login invalid","ret":-1}
-    路径不存在          -> HTTP 404 + 纯文本 "Are you ok? Request URL [...] not found"
+    路径不存在          -> HTTP 404 + 纯文本（3.0.x 是
+                          "Are you ok? Request URL [...] not found"，
+                          3.8.2 起只剩 "Are you ok？"，判定两种都认）
 
 【4】噪声的可靠判据：是否被 `url:` 字段引用
     正则扫压缩 JS 时，形似 /api/xxx 的字符串也会从文案/占位符里捞出来。
@@ -203,7 +205,10 @@ def classify(status, body_text):
             return "auth"
         # 没带 token 却拿到了业务错误码 -> 该路径不要求鉴权
         return "business"
-    if status == 404 and "not found" in body_text:
+    # 3.0.x: 404 纯文本 "Are you ok? Request URL [GET][/api/xxx] not found"
+    # 3.8.2: 404 纯文本只有 "Are you ok？"（全角问号，不再带 not found）
+    low = body_text.lower()
+    if status == 404 and ("not found" in low or "are you ok" in low):
         return "missing"
     return "other"
 
@@ -442,7 +447,8 @@ def main() -> int:
           f"🔒 {tally['auth']} · ✅ {tally['ok']} · 404 {tally['missing']} · ⚠️ {tally['other']}\n")
         w("> Lucky 的鉴权发生在路由之前，所以**不带 token 也能验证路由是否存在**：")
         w('> 存在的路径返回 `200 + {"msg":"login invalid","ret":-1}`，')
-        w("> 不存在的路径返回 `404 + 纯文本 Are you ok? ... not found`。")
+        w("> 不存在的路径返回 `404 + 纯文本`（3.0.x 是 `Are you ok? Request URL [...] not found`，"
+          "3.8.2 起只剩 `Are you ok？`）。")
         w("> 只要拿到**带 `ret` 的 JSON**，就说明路由存在（HTTP 码可能是 400）。\n")
         w("> **为什么写入类接口不做实测**：Lucky 按「方法 + 路径」路由，`/api/ddns` 是 "
           "POST/PUT、`/api/docker/compose/up` 是 POST，用 GET 探测必然 404。")
